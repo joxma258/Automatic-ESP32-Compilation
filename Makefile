@@ -1,34 +1,11 @@
-# Makefile for ESP32 project
-
-CC = xtensa-esp32-elf-gcc
-LD = xtensa-esp32-elf-ld
-OBJCOPY = xtensa-esp32-elf-objcopy
-
-CFLAGS = -g -O2 -Werror -Wall
-LDFLAGS = -T linker/linker.ld
-
-SRCS = src/main.c startup/startup.c
-OBJS = $(SRCS:.c=.o)
-TARGET = build/firmware.elf
-BIN = build/firmware.bin
+CMAKE_BUILD_DIR ?= build
 
 .PHONY: all clean
 
-all: $(BIN)
-
-$(BIN): $(TARGET)
-	@mkdir -p build
-	$(OBJCOPY) -O binary $< $@
-	@echo "Binary created: $@"
-
-$(TARGET): $(OBJS)
-	@mkdir -p build
-	$(LD) $(LDFLAGS) -o $@ $^
-	@echo "Firmware created: $@"
-
-%.o: %.c
-	$(CC) $(CFLAGS) -c $< -o $@
+all:
+	cmake -S . -B $(CMAKE_BUILD_DIR)
+	cmake --build $(CMAKE_BUILD_DIR)
 
 clean:
-	rm -rf $(OBJS) $(TARGET) $(BIN) build/
+	rm -rf $(CMAKE_BUILD_DIR)
 	@echo "Clean complete"
